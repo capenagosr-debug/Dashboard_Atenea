@@ -413,11 +413,13 @@ function pSide(){
 }
 
  
-var COLS = [['n','Nombre'],['p','Programa'],['cv','Convenio'],['es','Estado'],['ma','Matrículas'],['ap','Aplazamientos']];
+var COLS = [['n','Nombre'],['po','Programa Original'],['mm','Matrículas máximas'],['p','Programa Actual'],['cv','Convenio'],['ed','Estado Atenea'],['tmv','Total Matrículas'],['ap','Total Aplazamientos']];
+function tmVal(r){ return r.es==='Matriculado' ? r.tm : null; }
+function vCol(r,c){ return c==='tmv' ? tmVal(r) : r[c]; }
 function listaFiltrada(){
   var q = busca.trim().toLowerCase();
-  var rs = filtrar(null).filter(r => !q || r.n.toLowerCase().includes(q) || r.p.toLowerCase().includes(q));
-  rs.sort((a,b) => { var x=a[sortCol], y=b[sortCol]; if (x==null) return 1; if (y==null) return -1;
+  var rs = filtrar(null).filter(r => !q || r.n.toLowerCase().includes(q) || r.p.toLowerCase().includes(q) || (r.po||'').toLowerCase().includes(q));
+  rs.sort((a,b) => { var x=vCol(a,sortCol), y=vCol(b,sortCol); if (x==null) return 1; if (y==null) return -1;
     return (typeof x==='number' ? x-y : String(x).localeCompare(String(y),'es')) * sortDir; });
   return rs;
 }
@@ -429,7 +431,7 @@ function pLista(){
   $('thead').innerHTML = COLS.map(c => '<th data-c="'+c[0]+'">'+c[1]+(sortCol===c[0] ? (sortDir>0?' ▲':' ▼') : '')+'</th>').join('');
   $('thead').querySelectorAll('th').forEach(th => th.onclick = () => { sortDir = (sortCol===th.dataset.c) ? -sortDir : 1; sortCol = th.dataset.c; pLista(); });
   $('tbody').innerHTML = rs.slice(pagina*POR_PAG, (pagina+1)*POR_PAG).map(r =>
-    '<tr><td>'+esc(r.n)+'</td><td>'+esc(r.p)+'</td><td>'+esc(r.cv)+'</td><td><span class="pill" style="background:'+colEs(r.es)+'">'+esc(r.es)+'</span></td><td>'+(r.ma==null?'—':r.ma)+'</td><td>'+r.ap+'</td></tr>').join('');
+    '<tr><td>'+esc(r.n)+'</td><td>'+esc(r.po||'—')+'</td><td>'+(r.mm==null?'—':r.mm)+'</td><td>'+esc(r.p)+'</td><td>'+esc(r.cv)+'</td><td><span class="pill" style="background:'+colEs(r.es)+'">'+esc(r.ed)+'</span></td><td>'+(tmVal(r)==null?'—':tmVal(r))+'</td><td>'+r.ap+'</td></tr>').join('');
   $('pagInfo').textContent = 'Página '+(pagina+1)+' de '+pags;
   $('ant').disabled = pagina===0; $('sig').disabled = pagina>=pags-1;
 }
